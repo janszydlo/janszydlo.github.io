@@ -1,0 +1,316 @@
+% ============================================================================
+%  Topic B: Dealers' markets and bid-ask spreads (Mele, Sec. 10.7.1-10.7.2)
+%  Information and Financial Markets, SFI PhD, Prof. Antonio Mele
+%  Compile with pdfLaTeX (Overleaf default). Figures are in ./figures/
+% ============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------------------------------------------------------------- packages ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{appendixnumberbeamer}
+\usepackage{url}
+
+% ------------------------------------------------------------------- style ---
+\usetheme{default}
+\usefonttheme[onlymath]{serif}
+\definecolor{navy}{HTML}{1F3A68}
+\definecolor{brick}{HTML}{B03A2E}
+\definecolor{softgrey}{HTML}{6B6B6B}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{alerted text}{fg=brick}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\small$\bullet$}
+\setbeamertemplate{footline}{%
+  \hfill{\color{softgrey}\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1.2em}\vspace{0.8em}}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+
+\AtBeginSection[]{%
+  \begin{frame}[plain,noframenumbering]
+    \vfill\centering
+    {\color{softgrey}\small Part \thesection}\\[0.3em]
+    {\color{navy}\Large\bfseries\insertsectionhead}
+    \vfill
+  \end{frame}}
+
+% ---------------------------------------------------------------- notation ---
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\dH}{d_h}
+\newcommand{\dL}{d_l}
+
+% ------------------------------------------------------------------- title ---
+\title{Dealers' Markets and Bid--Ask Spreads}
+\subtitle{Mele, \emph{Financial Economics}, Sections 10.7.1--10.7.2 (Glosten and Milgrom 1985)}
+\author{Jan Szyd\l{}o}
+\institute{Information and Financial Markets\\ Swiss Finance Institute, Prof.\ Antonio Mele}
+\date{12 January 2027}
+
+\begin{document}
+
+% =============================================================================
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Why study dealers' markets?}
+  \begin{itemize}
+    \item Prices move \alert{without public news}, and are very volatile at intraday frequencies.
+    \item NREE models (10.6): prices aggregate private information only partially. Here: \emph{how} trading
+      institutions turn private information into prices.
+    \item Market organisation matters:
+      \begin{itemize}
+        \item \textbf{when}: call (batch) auctions vs continuous trading;
+        \item \textbf{where}: centralised exchanges, OTC and dealership markets, inter-dealer markets;
+        \item \textbf{how}: market orders (take liquidity) vs limit orders (supply it).
+      \end{itemize}
+    \item Glosten and Milgrom (1985): competitive dealers, sequential market orders, some informed.
+      A cornerstone of microstructure and of empirical liquidity measures.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Setup}
+  \begin{itemize}
+    \item One risky asset with payoff $d$; interest rate zero.
+    \item Market makers are \textbf{risk neutral} and \textbf{perfectly competitive}: zero expected profit.
+    \item Market orders (one unit) arrive one at a time; dealers' information evolves as
+      \[ \mathcal F_t=\mathcal F_{t-1}\cup\{\sigma_t\},\qquad \sigma_t\in\{\text{buy}_t,\text{sell}_t\}. \]
+    \item Before seeing the order, each dealer posts a \textbf{regret-free} rule: an ask $a_t$ for a buy, a bid
+      $b_t$ for a sell. Once filled, he does not regret the price given what the order revealed.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\section{Symmetric information (10.7.1)}
+
+\begin{frame}{Benchmark: no informed traders}
+  If orders carry no information about $d$, zero profit gives
+  \begin{align*}
+    0&=\E\bigl(a_t-d\,\big|\,\mathcal F_{t-1},\text{buy}_t\bigr)=\E\bigl(a_t-d\,\big|\,\mathcal F_{t-1}\bigr) && (10.53)\\
+    0&=\E\bigl(d-b_t\,\big|\,\mathcal F_{t-1},\text{sell}_t\bigr)=\E\bigl(d-b_t\,\big|\,\mathcal F_{t-1}\bigr) && (10.54)
+  \end{align*}
+  \[
+    \Longrightarrow\quad p_t=a_t=b_t=\E(d\mid\mathcal F_{t-1}).
+  \]
+  \begin{itemize}
+    \item The bid--ask spread is \alert{zero}.
+    \item Without public news about $d$, the price never moves.
+    \item Both are counterfactual: we need orders that \emph{might} be informed.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\section{Asymmetric information: bid--ask spreads (10.7.2)}
+
+\begin{frame}{Asymmetric information}
+  \begin{itemize}
+    \item $d\in\{\dL,\dH\}$; dealers' belief $\alpha_t=\Pr(d=\dH\mid\mathcal F_t)$.
+    \item Each order is \textbf{informed} with probability $\pi$ (buys if $d=\dH$, sells if $d=\dL$), and
+      \textbf{liquidity-driven} with probability $1-\pi$ (buy or sell with probability $\tfrac12$).
+  \end{itemize}
+  \medskip
+  \centering
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+     & $d=\dH$ & $d=\dL$ \\
+    \midrule
+    $\Pr(\text{buy}\mid d)$ & $\pi+\tfrac12(1-\pi)=\tfrac12(1+\pi)$ & $\tfrac12(1-\pi)$ \\
+    $\Pr(\text{sell}\mid d)$ & $\tfrac12(1-\pi)$ & $\pi+\tfrac12(1-\pi)$ \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \flushleft
+  Order flow is correlated with the payoff: $\E(\text{order sign}\mid d=\dH)=\pi$, $\ \E(\cdot\mid d=\dL)=-\pi$.
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Bayesian updating and the bid}
+  Competition: the bid is the expected payoff \emph{given that a sell arrives},
+  \[
+    b_t=\E(d\mid\mathcal F_{t-1},\text{sell}_t)=\alpha_{t-1}(\text{sell})\,\dH+\bigl(1-\alpha_{t-1}(\text{sell})\bigr)\dL .\tag{10.55}
+  \]
+  By Bayes' rule, with $\Pr(\text{sell}\mid\mathcal F_{t-1})=\tfrac12(1-\pi)+(1-\alpha_{t-1})\pi$ (10.58):
+  \[
+    \alpha_{t-1}(\text{sell})=\frac{\Pr(\text{sell}\mid d=\dH)\,\alpha_{t-1}}{\Pr(\text{sell}\mid\mathcal F_{t-1})}
+    =\frac{\tfrac12(1-\pi)}{\tfrac12(1-\pi)+(1-\alpha_{t-1})\pi}\,\alpha_{t-1}. \tag{10.59}
+  \]
+  Symmetrically, $a_t=\alpha_{t-1}(\text{buy})\,\dH+\bigl(1-\alpha_{t-1}(\text{buy})\bigr)\dL$ with
+  \[
+    \alpha_{t-1}(\text{buy})=\frac{\tfrac12(1+\pi)}{\tfrac12(1-\pi)+\alpha_{t-1}\pi}\,\alpha_{t-1}. \tag{10.60--61}
+  \]
+  $\alpha_{t-1}(\text{buy})>\alpha_{t-1}>\alpha_{t-1}(\text{sell})$: \alert{order flow is informative}.
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Adverse selection and the spread}
+  Relative to the fair value $p_{t-1}=\E(d\mid\mathcal F_{t-1})=\alpha_{t-1}\dH+(1-\alpha_{t-1})\dL$ (10.63):
+  \[
+    b_t-p_{t-1}=s^b_t(\dH-\dL),\quad s^b_t=-\frac{(1-\alpha_{t-1})\alpha_{t-1}\pi}{\tfrac12(1-\pi)+(1-\alpha_{t-1})\pi}<0 \tag{10.64}
+  \]
+  \[
+    a_t-p_{t-1}=s^a_t(\dH-\dL),\quad s^a_t=\frac{(1-\alpha_{t-1})\alpha_{t-1}\pi}{\tfrac12(1-\pi)+\alpha_{t-1}\pi}>0 \tag{10.65}
+  \]
+  \begin{itemize}
+    \item A sell \emph{might} be informed, so the dealer values the asset below $p_{t-1}$: $b_t<p_{t-1}<a_t$.
+    \item \textbf{Liquidity traders bear the adverse-selection cost}: they buy above and sell below fair value.
+    \item Transaction prices move in the direction of the order flow.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Quotes and asymmetric half-spreads}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/gm_quotes.pdf}\\[-0.2em]
+  {\footnotesize $\dL=90$, $\dH=110$, $\pi=0.3$.}
+  \begin{itemize}\small
+    \item $-s^b_t>s^a_t$ iff $\alpha_{t-1}>\tfrac12$: when dealers already think the asset is good, a buy says
+      little, so adverse selection is weaker on the ask side.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{The bid--ask spread}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\textwidth]{figures/gm_spread.pdf}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \[ a_t-b_t=(s^a_t-s^b_t)(\dH-\dL) \]
+      \begin{itemize}\small
+        \item Increases with payoff volatility $\dH-\dL$ (as in the data).
+        \item Zero only if $\pi=0$, or asymptotically as $\alpha_t\to0$ or $1$.
+        \item Symmetric around $\alpha=\tfrac12$, where it equals $\pi(\dH-\dL)$: e.g.\ $6$ for $\pi=0.3$.
+        \item Increases with the share of informed orders $\pi$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Dynamics: learning from order flow}
+  Beliefs follow a stochastic difference system (10.62):
+  \[
+    \alpha_t=\begin{cases}\alpha_{t-1}(\text{sell}) & \text{with probability } \Pr(\text{sell}\mid d)\\
+    \alpha_{t-1}(\text{buy}) & \text{with probability } 1-\Pr(\text{sell}\mid d)\end{cases}
+  \]
+  \begin{itemize}
+    \item Given dealers' information, $\E(\alpha_t\mid\mathcal F_{t-1})=\alpha_{t-1}$: beliefs, and hence
+      transaction prices, are \alert{martingales} (semi-strong efficiency).
+    \item Given the truth, orders lean towards it: $\Pr(\text{sell}\mid\dL)>\tfrac12>\Pr(\text{sell}\mid\dH)$.
+    \item Prices are \alert{asymptotically strongly efficient}: $\alpha_t\to1$ if $d=\dH$, $\alpha_t\to0$ if $d=\dL$,
+      and the spread vanishes.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Simulated trading sessions}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/gm_paths.pdf}
+  \begin{itemize}\small
+    \item Bid and ask bracket the transaction price; buys trade at the ask, sells at the bid.
+    \item Liquidity orders can push prices the wrong way for a while (right panel), but informed orders win out.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Speed of learning and the spread over time}
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/gm_learning.pdf}\\
+  {\footnotesize Averages over 4{,}000 sessions, $d=\dH$, $\alpha_0=\tfrac12$.}
+  \begin{itemize}\small
+    \item More informed trading means faster learning and a wider \emph{initial} spread that closes sooner.
+    \item With $\pi=0.3$, the median session needs 13 orders before $\alpha_t\ge0.95$.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Who pays for the information?}
+  Dealers break even on every order, so informed gains are paid by liquidity traders:
+  \[
+    \pi\,\E[\text{gain per informed trade}]=(1-\pi)\,\E[\text{loss per liquidity trade}].
+  \]
+  \centering
+  \begin{tabular}{@{}lc@{}}
+    \toprule
+    Average profit per trade ($\pi=0.3$, 200 orders, 4{,}000 sessions) & \\
+    \midrule
+    Informed traders & $+0.55$ \\
+    Liquidity traders & $-0.23$ \\
+    Dealers & $0.00$ \\
+    \bottomrule
+  \end{tabular}
+  \medskip
+  \flushleft
+  Check: $0.3\times0.55\approx0.7\times0.23\approx0.16$. Without liquidity traders the market would collapse,
+  as in the lemons problem (Chapter 5).
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Limitations and what comes next}
+  \begin{itemize}
+    \item The spread comes only from \textbf{adverse selection}. Inventory risk (Stoll 1978, Sec.\ 10.7.3) and
+      order-processing costs also matter.
+    \item Informed traders are \textbf{not strategic} and the order size is \textbf{fixed}.
+    \item \textbf{Kyle (1985)}, Sec.\ 10.8: an insider chooses the order size and spreads trades over time,
+      knowing they move the price; price impact $\lambda$ replaces the spread.
+    \item The framework underpins empirical liquidity measures (Sec.\ 10.7.4).
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Conclusions}
+  \begin{itemize}
+    \item With symmetric information, competitive dealers quote no spread and prices move only on news.
+    \item When some orders may be informed, regret-free quotes embed Bayesian updating: bids fall below
+      and asks rise above the fair value.
+    \item The spread compensates dealers for adverse selection; liquidity traders pay it.
+    \item Prices are martingales and converge to the true value; the spread narrows as information is revealed.
+    \item Private information enters prices through trading, even without public news.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\appendix
+\setbeamertemplate{footline}{}
+\begin{frame}[noframenumbering]{Backup: three short proofs}
+  \textbf{Martingale.} $\Pr(\text{buy})\,\alpha(\text{buy})+\Pr(\text{sell})\,\alpha(\text{sell})
+  =\tfrac12(1+\pi)\alpha+\tfrac12(1-\pi)\alpha=\alpha$.
+  \medskip
+
+  \textbf{Asymmetry.} $-s^b>s^a\iff \Pr(\text{buy})>\Pr(\text{sell})\iff \alpha\pi>(1-\alpha)\pi\iff\alpha>\tfrac12$.
+  \medskip
+
+  \textbf{Spread at $\alpha=\tfrac12$.} Both probabilities equal $\tfrac12$, so
+  $s^a=-s^b=\tfrac14\pi/\tfrac12=\tfrac\pi2$ and $a-b=\pi(\dH-\dL)$.
+  \medskip
+
+  \textbf{Zero spread limits.} $s^a,s^b\propto\alpha(1-\alpha)\pi$, which vanishes if $\pi=0$, $\alpha=0$ or $\alpha=1$.
+\end{frame}
+
+\begin{frame}[noframenumbering]{Backup: numerical checks}
+  \centering
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Quantity ($\dL=90$, $\dH=110$, $\pi=0.3$, $\alpha=0.5$) & Formula & Code \\
+    \midrule
+    Bid / ask & $97$ / $103$ & $97.000$ / $103.000$ \\
+    Spread & $\pi(\dH-\dL)=6$ & $6.000$ \\
+    $\E(\alpha_t\mid\alpha_{t-1}=0.5)$ & $0.5$ & $0.500000$ \\
+    Dealer profit per trade & $0$ & $0.0003$ \\
+    \bottomrule
+  \end{tabular}
+  \bigskip
+  \flushleft
+  \small Code: \texttt{projects/mele-10-7} on \url{https://janszydlo.github.io} (Python and MATLAB).
+\end{frame}
+
+\end{document}
