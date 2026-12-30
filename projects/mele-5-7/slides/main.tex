@@ -1,0 +1,419 @@
+% ============================================================================
+%  Topic A: Liquidity management and dynamic security design (Mele, Sec. 5.7)
+%  Information and Financial Markets, SFI PhD, Prof. Antonio Mele
+%  Compile with pdfLaTeX (Overleaf default). Figures are in ./figures/
+% ============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% ---------------------------------------------------------------- packages ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{appendixnumberbeamer}
+
+% ------------------------------------------------------------------- style ---
+\usetheme{default}
+\usefonttheme[onlymath]{serif}
+\definecolor{navy}{HTML}{1F3A68}
+\definecolor{brick}{HTML}{B03A2E}
+\definecolor{softgrey}{HTML}{6B6B6B}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{alerted text}{fg=brick}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\small$\bullet$}
+\setbeamertemplate{footline}{%
+  \hfill{\color{softgrey}\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1.2em}\vspace{0.8em}}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+
+\AtBeginSection[]{%
+  \begin{frame}[plain,noframenumbering]
+    \vfill\centering
+    {\color{softgrey}\small Part \thesection}\\[0.3em]
+    {\color{navy}\Large\bfseries\insertsectionhead}
+    \vfill
+  \end{frame}}
+
+% ---------------------------------------------------------------- notation ---
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\dbar}{\bar d}
+\newcommand{\kstar}{k^{\circ}}
+\newcommand{\wstar}{w^{\circ}}
+
+% ------------------------------------------------------------------- title ---
+\title{Liquidity Management and Dynamic Security Design}
+\subtitle{Mele, \emph{Financial Economics}, Section 5.7}
+\author{Jan Szyd\l{}o}
+\institute{Information and Financial Markets\\ Swiss Finance Institute, Prof.\ Antonio Mele}
+\date{12 January 2027}
+
+\begin{document}
+
+% =============================================================================
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Two questions, one tool}
+  \begin{enumerate}
+    \item \textbf{Liquidity management} (Sec.\ 5.7.1; Jeanblanc-Picqu\'e and Shiryaev 1995, Radner and Shepp 1996)\\
+      A firm cannot raise outside funds and goes bankrupt when cash runs out.\\
+      \emph{When should it pay dividends?}
+    \medskip
+    \item \textbf{Dynamic security design} (Sec.\ 5.7.2; DeMarzo and Sannikov 2006)\\
+      A penniless agent runs a project financed by a principal, and can secretly divert cash.\\
+      \emph{What is the optimal contract, and which securities implement it?}
+  \end{enumerate}
+  \bigskip
+  \textbf{Common structure.} A state variable diffuses; the control is \alert{singular}: pay only when the
+  state hits an optimally chosen barrier. The HJB equation becomes a \alert{variational inequality} with a
+  \alert{free boundary}.
+\end{frame}
+
+% =============================================================================
+\section{Liquidity management and dividend policy}
+
+\begin{frame}{Setup}
+  Cash reserves are built only from retained earnings:
+  \[
+    dk_t=\mu\,dt+\sigma\,dW_t-dD_t,\qquad k_0>0,\qquad \tau=\inf\{t:k_t=0\}\ \text{(bankruptcy)}
+  \]
+  Risk-neutral managers choose cumulative dividends $D_t$ to maximise
+  \[
+    V(k)=\sup_{D}\ \E\left[\int_0^{\tau}e^{-rt}\,dD_t\;\middle|\;k_0=k\right]. \tag{5.42}
+  \]
+  \begin{itemize}
+    \item Frictionless benchmark (outside funds available): $\text{NPV}(k)=k+\mu/r$.
+    \item Start with a \textbf{bounded} dividend rate: $dD_t=\omega(k_t)\,dt$, $\ \omega\in[0,\dbar]$. \hfill (5.43)
+    \item The gap $\text{NPV}(k)-V(k)$ measures the cost of the financing friction.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{HJB equation and the bang-bang policy}
+  Bellman over $[t,t+dt]$ and It\^o's lemma give
+  \[
+    rV(k)=\mu V'(k)+\tfrac12\sigma^2V''(k)+\max_{0\le\omega\le\dbar}\ \omega\,\bigl[1-V'(k)\bigr]. \tag{5.45}
+  \]
+  The objective is linear in $\omega$, so the policy is bang-bang:
+  \[
+    \omega(k)=\begin{cases}0 & V'(k)>1 \quad\text{(retain cash)}\\ \dbar & V'(k)\le 1\quad\text{(pay at the maximum rate)}\end{cases} \tag{5.46}
+  \]
+  \begin{itemize}
+    \item A dollar inside the firm is worth $V'(k)$; paid out, it is worth $1$.
+    \item Conjecture: $V$ is concave (cash matters most near bankruptcy) $\Rightarrow$ a single threshold $\kstar$
+      with $V'(\kstar)=1$.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Analytical solution of (5.47)}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Inaction}, $k<\kstar$:
+      \[ \tfrac12\sigma^2V''+\mu V'-rV=0 \]
+      \[ V_I(k)=A_I\bigl(e^{\alpha_2k}-e^{\alpha_1k}\bigr) \]
+      $\alpha_{1,2}=\dfrac{-\mu\mp\sqrt{\mu^2+2r\sigma^2}}{\sigma^2}$, $\ \alpha_1<0<\alpha_2$;\\
+      $V(0)=0$ removes one constant.
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Payout}, $k\ge\kstar$:
+      \[ \tfrac12\sigma^2V''+(\mu-\dbar)V'-rV+\dbar=0 \]
+      \[ V_P(k)=A_Pe^{\beta_1k}+\dbar/r \]
+      $\beta_1<0$; boundedness ($V\le\dbar/r$) removes the $e^{\beta_2k}$ term.
+    \end{column}
+  \end{columns}
+  \medskip
+  \textbf{Three unknowns} $(A_I,A_P,\kstar)$, \textbf{three conditions}: value matching
+  $V_I(\kstar)=V_P(\kstar)$, smooth pasting $V_I'(\kstar)=V_P'(\kstar)$, free boundary $V'(\kstar)=1$.
+  Super contact $V_I''(\kstar)=V_P''(\kstar)$ then holds automatically. $\kstar$ solves
+  \[
+    \frac{e^{\alpha_2\kstar}-e^{\alpha_1\kstar}}{\alpha_2e^{\alpha_2\kstar}-\alpha_1e^{\alpha_1\kstar}}=\frac{\dbar}{r}+\frac1{\beta_1}.
+  \]
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Unbounded dividends: reflected Brownian motion}
+  As $\dbar\to\infty$ the dividend becomes a \alert{singular control}: $D_t$ is the local time of $k$ at
+  $\kstar$, and cash is reflected at $\kstar$. The HJB is a variational inequality
+  \[
+    0=\max\Bigl\{\mu V'+\tfrac12\sigma^2V''-rV,\ 1-V'\Bigr\},\qquad V(0)=0 .
+  \]
+  With $V(k)=\dfrac{e^{\alpha_2k}-e^{\alpha_1k}}{\alpha_2e^{\alpha_2\kstar}-\alpha_1e^{\alpha_1\kstar}}$ on $[0,\kstar]$ (5.52):
+  \begin{itemize}
+    \item $V'(\kstar)=1$ fixes the constant; super contact $V''(\kstar)=0$ fixes the barrier:
+      \[ \alpha_2^2e^{\alpha_2\kstar}=\alpha_1^2e^{\alpha_1\kstar}\ \Longrightarrow\
+         \boxed{\kstar=\frac{2\ln(|\alpha_1|/\alpha_2)}{\alpha_2-\alpha_1}} \]
+    \item $\kstar>0$ iff $\mu>0$ (since $\alpha_1+\alpha_2=-2\mu/\sigma^2$); $\ V(\kstar)=\mu/r$;
+      $\ V(k)=k-\kstar+\mu/r$ for $k>\kstar$.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Graphical illustration}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/liq_value.pdf}\\[-0.2em]
+  {\footnotesize $\mu=1$, $\sigma=2$, $r=0.05$, $\dbar=3$: $\ \kstar=8.38$ (reflected), $7.58$ (bounded).}
+  \begin{itemize}\small
+    \item $V$ is concave below $\kstar$; $V'(k)>1$: an extra dollar is worth more inside the firm.
+    \item At $\kstar$ the precautionary motive is exhausted: $V'=1$, and every extra dollar is paid out.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Dynamics and comparative statics}
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/liq_paths.pdf}
+  \begin{itemize}\small
+    \item Dividends are paid only at $\kstar$: cumulative dividends rise as a staircase (local time).
+    \item $\kstar$ increases in $\sigma$: more volatile firms hold a larger buffer.
+      $\kstar$ is hump-shaped in $\mu$: poor firms pay out early; very profitable firms rebuild cash fast (backup).
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\section{A model of continuous-time contracting}
+
+\begin{frame}{Setup (DeMarzo and Sannikov 2006)}
+  \begin{itemize}
+    \item Cash flows $dy_t=\mu\,dt+\sigma\,dW_t$ are seen \textbf{only by the agent}, who reports $d\hat y_t\le dy_t$.
+      Diverting yields private benefits $\lambda(dy_t-d\hat y_t)$, $\ \lambda\in[0,1]$.
+    \item Both are risk neutral; the agent is more impatient: $\rho>r$. The agent has limited liability and
+      outside option $R$; the principal has deep pockets and gets $L$ at liquidation.
+    \item A contract specifies payments $dD_t\ge0$ and a termination time $\tau$, based on reports.
+  \end{itemize}
+  \[
+    \text{Agent: }\ \E\left[\int_0^{\tau}e^{-\rho t}d\hat c_t+e^{-\rho\tau}R\right],\qquad
+    \text{Principal: }\ \E\left[\int_0^{\tau}e^{-rt}(d\hat y_t-dD_t)+e^{-r\tau}L\right]
+  \]
+  with $d\hat c_t=dD_t+\lambda(dy_t-d\hat y_t)$. \hfill (5.57)--(5.58)
+\end{frame}
+
+% =============================================================================
+\begin{frame}{The agent's continuation utility as the state variable}
+  Under truth-telling, the agent's expected lifetime payoff given current information is a martingale:
+  \[
+    \bar\omega_t\equiv\E_t\left[\int_0^{\tau}e^{-\rho u}d\hat c_u+e^{-\rho\tau}R\right]
+    =\int_0^{t}e^{-\rho u}d\hat c_u+e^{-\rho t}w_t . \tag{5.59}
+  \]
+  By the Martingale Representation Theorem, $\ d\bar\omega_t=\sigma e^{-\rho t}\phi_t\,dW_t$ for some adapted
+  $\phi_t$ (5.60). Differentiating (5.59) and matching terms:
+  \[
+    \boxed{dw_t=\rho w_t\,dt-d\hat c_t+\sigma\phi_t\,dW_t} \tag{5.61}
+  \]
+  \begin{itemize}
+    \item Arbitrage equation: $\E_t[dw_t]+d\hat c_t=\rho w_t\,dt$. The promise accrues interest at $\rho$.
+    \item $\phi_t$ is the sensitivity of the promise to reported cash-flow news.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Incentive compatibility}
+  The contract updates the promise on \emph{reports}. Integrating the agent's payoff under a report
+  history $(\hat y_u)_{u\le t}$ gives
+  \[
+    \hat w_0=w_0+\E\left[\int_0^{\tau}e^{-\rho t}(\lambda-\phi_t)(dy_t-d\hat y_t)\right]
+    -\E\left[\int_0^{\tau}e^{-\rho t}\phi_t\,(d\hat y_t-\mu\,dt)\right].
+  \]
+  \begin{itemize}
+    \item Each diverted dollar gives $\lambda$ of private benefits but costs $\phi_t$ of promised utility.
+    \item Since $dy_t-d\hat y_t\ge0$: diversion never pays iff $\boxed{\phi_t\ge\lambda}$.
+    \item On the truthful path the last term is $\int e^{-\rho t}\phi_t\sigma\,dW_t$: mean zero, pure noise.
+      Hence $\hat w_0=w_0$.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{The principal's problem and the HJB variational inequality}
+  \[
+    V(w)=\max_{\phi_t\ge\lambda,\ dD_t\ge0}\E\left[\int_0^{\tau}e^{-rt}(dy_t-dD_t)+e^{-r\tau}L\right]
+    \ \ \text{s.t.}\ \ dw_t=\rho w_t\,dt-dD_t+\sigma\phi_t\,dW_t \tag{5.62}
+  \]
+  \[
+    0=\max_{\phi\ge\lambda,\ dD\ge0}\Bigl\{\bigl[\mu+\rho wV'+\tfrac12\sigma^2\phi^2V''-rV\bigr]dt-(1+V')\,dD\Bigr\}
+  \]
+  \begin{itemize}
+    \item $V$ concave $\Rightarrow$ risk in $w$ is costly $\Rightarrow$ $\phi=\lambda$: no more exposure than IC requires.
+    \item Promising a unit costs $-V'(w)$, paying cash costs $1$ $\Rightarrow$ pay only where $V'(w)=-1$.
+  \end{itemize}
+  \[
+    0=\max\Bigl\{\mu+\rho wV'+\tfrac12\lambda^2\sigma^2V''-rV,\ -(1+V')\Bigr\} \tag{5.63}
+  \]
+  with $V(R)=L$ (termination), $V'(\wstar)=-1$ (free boundary), $V''(\wstar)=0$ (super contact).
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Solving the HJB}
+  On $[R,\wstar]$: $\ rV=\mu+\rho wV'+\tfrac12\lambda^2\sigma^2V''$. A constant $\mu/r$ solves it; with
+  $x=-\rho w^2/(\lambda^2\sigma^2)$ the homogeneous part becomes Kummer's equation, so
+  \[
+    V(w)=\frac{\mu}{r}+c_1\,M\!\left(-\tfrac{r}{2\rho},\tfrac12,x\right)
+    +c_2\,\frac{\sqrt{\rho}}{\lambda\sigma}\,w\,M\!\left(\tfrac12-\tfrac{r}{2\rho},\tfrac32,x\right) \tag{5.64}
+  \]
+  where $M$ is the confluent hypergeometric function.
+  \begin{itemize}
+    \item $V(R)=L$ $\Rightarrow$ $c_1=L-\mu/r$ (for $R=0$).
+    \item $V'(\wstar)=-1$ and $V''(\wstar)=0$ are linear in $(c_1,c_2)$; the barrier $\wstar$ solves one
+      nonlinear equation. Equivalently $V(\wstar)=(\mu-\rho\wstar)/r$.
+    \item Numerically: shoot from $\wstar$ down to $R$ and adjust $\wstar$ until $V(R)=L$.
+      Both routes give $\wstar=21.85$, $c_2=98.40$.
+  \end{itemize}
+  For $w>\wstar$: $V(w)=V(\wstar)-(w-\wstar)$.
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Replication of Figure 5.9}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\textwidth]{figures/ds_figure_5_9.pdf}\\
+      {\footnotesize $r=0.10$, $\rho=0.15$, $\lambda=0.8$, $R=0$, $L=25$, $\sigma=5$, $\mu=10$.}
+    \end{column}
+    \begin{column}{0.42\textwidth}\small
+      \begin{itemize}
+        \item \textbf{Rising part}: near $R$, raising the promise lowers the risk of costly termination.
+        \item \textbf{Peak} at $w^*=12.3$, $V=74.3$: the contract starts here under competitive financing (if $\max V\ge I$).
+        \item \textbf{Falling part}: the promise is a debt to an impatient agent.
+        \item At $\wstar=21.85$: slope $-1$, $V$ meets $\mu/r-(\rho/r)w$; payments start.
+        \item Gap to the first best $\mu/r-w$: the agency cost.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Contract dynamics and comparative statics}
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/ds_paths.pdf}
+  \begin{itemize}\small
+    \item Pay is deferred: the promise grows at $\rho w$ and with news $\lambda\sigma\,dW$; the agent is paid
+      only at $\wstar$ (reflection), and the contract ends after a run of bad cash flows.
+    \item $\wstar$ increases in $\lambda$ and $\sigma$: a worse agency problem needs a larger buffer of
+      deferred pay.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Implementation with standard securities}
+  The optimal contract can be implemented with (DeMarzo and Sannikov 2006):
+  \begin{itemize}
+    \item a \textbf{credit line} with limit $\bar{\mathcal B}=(\wstar-R)/\lambda$ and balance
+      $\mathcal B_t=(\wstar-w_t)/\lambda$, charged at rate $\rho$;
+    \item \textbf{perpetual debt} paying coupons $dC_t=\bigl(\mu-\tfrac{\rho}{\lambda}\wstar\bigr)dt$, held by the principal;
+    \item \textbf{equity}: a fraction $\lambda$ to the agent, $1-\lambda$ to the principal; dividends $dD_t/\lambda$.
+  \end{itemize}
+  \[
+    d\mathcal B_t=\rho\mathcal B_t\,dt-dy_t+\tfrac1\lambda dD_t+dC_t
+  \]
+  \begin{itemize}
+    \item Dividends are paid only when the credit line is fully repaid ($\mathcal B_t=0\Leftrightarrow w_t=\wstar$);
+      the firm is liquidated when the line is exhausted ($\mathcal B_t=\bar{\mathcal B}\Leftrightarrow w_t=R$).
+    \item Calibration: coupon $5.90$, credit limit $27.31$.
+      \alert{Modigliani--Miller fails}: the capital structure is the incentive device.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Two models, one structure}
+  \centering
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+     & Liquidity management (5.7.1) & Contracting (5.7.2) \\
+    \midrule
+    State & cash reserves $k$ & agent's promised utility $w$ \\
+    Absorbing boundary & $k=0$: $V=0$ (bankruptcy) & $w=R$: $V=L$ (termination) \\
+    Free boundary & $\kstar$: $V'=1$, $V''=0$ & $\wstar$: $V'=-1$, $V''=0$ \\
+    Singular control & dividends (local time at $\kstar$) & payments (local time at $\wstar$) \\
+    Solution & exponentials, closed-form $\kstar$ & Kummer functions, numerical $\wstar$ \\
+    Key friction & no outside funds & hidden cash flows, $\rho>r$ \\
+    \bottomrule
+  \end{tabular}
+  \bigskip
+  \begin{itemize}
+    \item In both: \emph{wait} in the interior, \emph{pay} at the barrier; the free boundary equates the
+      value of a dollar inside with its value outside.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\begin{frame}{Conclusions}
+  \begin{itemize}
+    \item Financial frictions make payout policy and security design matter: the value of the firm falls short
+      of the frictionless NPV, and Modigliani--Miller fails.
+    \item Firms facing liquidity constraints retain earnings up to $\kstar$ and pay every dollar above it.
+    \item Optimal contracts with hidden cash flows defer compensation, expose the agent to exactly $\lambda$
+      of cash-flow risk, and terminate after bad performance.
+    \item The contract is implementable with a credit line, long-term debt and equity.
+    \item Methodologically: singular stochastic control, HJB variational inequalities, smooth pasting and
+      super contact.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+\appendix
+\setbeamertemplate{footline}{}
+\begin{frame}[noframenumbering]{Backup: deriving the HJB equation}
+  For any admissible policy, over a short interval $dt$:
+  \[
+    V(k)=\max_{\omega}\Bigl\{\omega\,dt+e^{-r\,dt}\E\bigl[V(k+dk)\bigr]\Bigr\}.
+  \]
+  It\^o's lemma with $(dk)^2=\sigma^2dt$ and $\E[dW]=0$:
+  \[
+    \E[V(k+dk)]=V(k)+\bigl[(\mu-\omega)V'(k)+\tfrac12\sigma^2V''(k)\bigr]dt+o(dt).
+  \]
+  Use $e^{-r\,dt}\approx1-r\,dt$, subtract $V$, divide by $dt$, and let $dt\to0$:
+  \[
+    0=\max_{0\le\omega\le\dbar}\Bigl[(\mu-\omega)V'+\tfrac12\sigma^2V''-rV+\omega\Bigr].
+  \]
+  No $V_t$ term: infinite horizon and constant coefficients make the problem stationary.
+\end{frame}
+
+\begin{frame}[noframenumbering]{Backup: why the inequalities hold in the payment regions}
+  Each term of the variational inequality is the gain from a feasible deviation:
+  \begin{itemize}
+    \item wait for $dt$, then act optimally: gain $\bigl[\mu+\rho wV'+\tfrac12\lambda^2\sigma^2V''-rV\bigr]dt\le0$;
+    \item pay $\delta$ now: gain $V(w-\delta)-\delta-V(w)\approx-(1+V')\delta\le0$.
+  \end{itemize}
+  Above the barriers, using $V(\wstar)=(\mu-\rho\wstar)/r$ and $V(\kstar)=\mu/r$:
+  \[
+    w>\wstar:\ \ \mu+\rho wV'+\tfrac12\lambda^2\sigma^2V''-rV=-(\rho-r)(w-\wstar)\le0
+  \]
+  \[
+    k>\kstar:\ \ \mu V'+\tfrac12\sigma^2V''-rV=-r(k-\kstar)\le0
+  \]
+  Holding promises above $\wstar$ costs $\rho-r$ per unit: this is why $\rho>r$ is needed.
+\end{frame}
+
+\begin{frame}[noframenumbering]{Backup: numerical checks}
+  \small
+  Monte Carlo ($N=5000$ paths, $dt=0.01$, Brownian-bridge correction at the absorbing boundary):
+  \medskip
+  \centering
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Quantity & Analytical / ODE & Simulated & s.e. \\
+    \midrule
+    $V(2)$, reflected dividends & 10.433 & 10.414 & 0.132 \\
+    $V(2)$, bounded dividends ($\dbar=3$) & 10.339 & 10.313 & 0.131 \\
+    $V(w^*)$, principal & 74.339 & 74.439 & 0.192 \\
+    $w^*$, agent's value (promise keeping) & 12.292 & 12.445 & 0.103 \\
+    \bottomrule
+  \end{tabular}
+  \bigskip
+  \flushleft
+  \small Code: \texttt{Topic A Python} and \texttt{Topic A MATLAB} (solvers, simulations, figures).
+\end{frame}
+
+\begin{frame}[noframenumbering]{Backup: comparative statics of the barriers}
+  \centering
+  \includegraphics[width=0.66\textwidth]{figures/liq_statics.pdf}\\[0.2em]
+  \includegraphics[width=0.66\textwidth]{figures/ds_statics.pdf}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquidity and contracting explorer</title>
+<meta name="claude:search" content="Project page with an interactive model explorer for liquidity management and dynamic contracting from Mele's Financial Economics, Section 5.7. Visitors move sliders for drift, volatility, discount rates and agency parameters and watch the value function, payout threshold and simulated paths update. Newspaper-style layout with serif headings, a red tab and slate charts; links to Python and MATLAB code and Beamer slides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--muted:light-dark(#5b6670,#9fb0bb);--red:#e3120b;--slate:light-dark(#2e6f8e,#6fb3d2);--panel:light-dark(#e3ecf0,#18262e);--rule:light-dark(#121212,#e9eef1);--grid:light-dark(#d9e2e7,#24343d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+a{color:var(--slate)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:3px solid var(--rule)}
+header .wrap{display:flex;align-items:stretch;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.tab{background:var(--red);color:#fff;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:20px;padding:14px 18px 12px;text-decoration:none}
+nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--ink);text-decoration:none;padding:12px 10px;font-weight:500;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--red)}
+</style>
+<header class="band" style="padding-block:0">
+  <div class="wrap">
+    <a class="tab" href="../../">Jan Szydło</a>
+    <nav>
+      <a href="../">All projects</a>
+      <a href="#explorer">Model explorer</a>
+      <a href="#models">How the models work</a>
+      <a href="#code">Code and slides</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px 40px;align-items:end}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(32px,4vw,48px)}
+.hero p{color:var(--muted);max-width:60ch;margin:0;font-size:17px}
+</style>
+<section class="band hero" id="top">
+  <div class="wrap">
+    <h1>When to pay out, and how to pay an agent you cannot monitor</h1>
+    <p>An interactive companion to Section 5.7 of Antonio Mele's <em>Financial Economics</em>: optimal dividends under liquidity constraints, and the DeMarzo–Sannikov optimal contract. Move the parameters and the solution updates as you go.</p>
+  </div>
+</section>
+
+<style>
+#explorer{padding-top:0}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--grid);margin-bottom:18px;flex-wrap:wrap}
+.tabs button{font:600 16px Inter,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:12px 16px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.tabs button:focus-visible,.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.grid .ctrl{order:2}}
+.ctrl{background:var(--panel);padding:16px 18px 10px}
+.ctrl h3{font-size:19px;margin-bottom:6px}
+.ctrl .note{font-size:13px;color:var(--muted);margin:0 0 10px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
+.sl label{font-size:14px}
+.sl output{font:600 14px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.sl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);height:28px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 10px;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+.btn{font:600 14px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;margin:6px 6px 8px 0}
+.btn:hover{border-color:var(--red);color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.seg button{font:500 14px Inter,sans-serif;border:1px solid var(--grid);background:var(--bg);color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chart{width:100%;height:clamp(300px,42vw,460px);display:block}
+.chart text{font:13px Inter,sans-serif;fill:var(--ink)}
+.chart .ax{fill:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border-top:3px solid var(--rule);margin-top:14px}
+.figs div{padding:10px 12px 8px 0;border-bottom:1px solid var(--grid)}
+.figs b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
+.figs b.hot{color:var(--red)}
+.figs span{font-size:13px;color:var(--muted)}
+.msg{color:var(--red);font-weight:600;min-height:1.4em;margin:6px 0}
+.cap{font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
+<section class="band" id="explorer">
+  <div class="wrap">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-liq" aria-selected="true" aria-controls="pane-liq">Dividend policy (5.7.1)</button>
+      <button role="tab" id="tab-ds" aria-selected="false" aria-controls="pane-ds">Optimal contract (5.7.2)</button>
+    </div>
+
+    <div id="pane-liq" role="tabpanel" aria-labelledby="tab-liq">
+      <div class="grid">
+        <div class="ctrl">
+          <h3>Firm parameters</h3>
+          <p class="note">The book gives no calibration for this model; these defaults are illustrative.</p>
+          <div id="liq-sliders"></div>
+          <label class="chk"><input type="checkbox" id="liq-bounded" checked> Also show a bounded dividend rate</label>
+          <button class="btn" id="liq-reset" type="button">Reset</button>
+        </div>
+        <div>
+          <div class="seg" id="liq-view">
+            <button type="button" data-v="value" aria-pressed="true">Value of the firm</button>
+            <button type="button" data-v="marg" aria-pressed="false">Marginal value of cash</button>
+            <button type="button" data-v="paths" aria-pressed="false">Simulated cash paths</button>
+            <button type="button" class="pathbtn" id="liq-new" hidden>New draws</button>
+          </div>
+          <svg class="chart" id="liq-chart" role="img" aria-label="Chart of the liquidity management model"></svg>
+          <p class="msg" id="liq-msg"></p>
+          <div class="figs" id="liq-figs"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pane-ds" role="tabpanel" aria-labelledby="tab-ds" hidden>
+      <div class="grid">
+        <div class="ctrl">
+          <h3>Contract parameters</h3>
+          <p class="note">Defaults are the parameters of Figure 5.9 in the book.</p>
+          <div id="ds-sliders"></div>
+          <button class="btn" id="ds-reset" type="button">Reset to Figure 5.9</button>
+        </div>
+        <div>
+          <div class="seg" id="ds-view">
+            <button type="button" data-v="value" aria-pressed="true">Payoff frontier (Figure 5.9)</button>
+            <button type="button" data-v="paths" aria-pressed="false">Simulated contract paths</button>
+            <button type="button" id="ds-new" hidden>New draws</button>
+          </div>
+          <svg class="chart" id="ds-chart" role="img" aria-label="Chart of the optimal contract"></svg>
+          <p class="msg" id="ds-msg"></p>
+          <div class="figs" id="ds-figs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#models{background:var(--panel)}
+#models h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:20px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{font-size:22px;border-top:3px solid var(--rule);padding-top:10px;margin-bottom:8px}
+.cols p{margin:8px 0;max-width:68ch}
+.eq{overflow-x:auto;padding:4px 0}
+</style>
+<section class="band" id="models">
+  <div class="wrap">
+    <h2>Two models, one structure: wait in the interior, pay at the barrier</h2>
+    <p style="max-width:70ch;color:var(--muted)">In both, the control is singular. Payments happen only when the state reaches an optimally chosen free boundary, and the HJB equation becomes a variational inequality.</p>
+    <div class="cols">
+      <div>
+        <h3>Dividend policy with liquidity constraints</h3>
+        <p>Cash follows the process below, and the firm is bankrupt at <span class="m">k=0</span>. It cannot raise outside funds, so it trades off paying shareholders now against keeping a buffer.</p>
+        <div class="eq" data-tex="dk_t=\mu\,dt+\sigma\,dW_t-dD_t,\qquad 0=\max\{\mu V'+\tfrac12\sigma^2V''-rV,\;1-V'\}"></div>
+        <p>Below the threshold an extra dollar is worth more inside the firm (<span class="m">V'(k)>1</span>). Above it, every dollar is paid out. Smooth pasting and super contact give a closed form:</p>
+        <div class="eq" data-tex="k^\circ=\frac{2\ln(|\alpha_1|/\alpha_2)}{\alpha_2-\alpha_1},\qquad V(k^\circ)=\frac{\mu}{r}"></div>
+      </div>
+      <div>
+        <h3>The optimal contract with hidden cash flows</h3>
+        <p>The agent can divert cash for private benefit <span class="m">\lambda</span> per dollar. The contract's state is the agent's promised utility <span class="m">w</span>, which must respond to reported news with sensitivity <span class="m">\phi\ge\lambda</span>.</p>
+        <div class="eq" data-tex="dw_t=\rho w_t\,dt-dD_t+\lambda\sigma\,dW_t,\qquad rV=\mu+\rho wV'+\tfrac12\lambda^2\sigma^2V''"></div>
+        <p>The agent is paid only at <span class="m">w^\circ</span>, where <span class="m">V'(w^\circ)=-1</span> and <span class="m">V''(w^\circ)=0</span>. The contract ends at <span class="m">w=R</span>, where the principal gets <span class="m">L</span>. A credit line, long-term debt and equity implement it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#code h2{font-size:clamp(28px,3.4vw,40px)}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px;margin-top:18px}
+.list a{display:block;border-top:1px solid var(--grid);padding:14px 0;text-decoration:none;color:var(--ink)}
+.list a b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:20px;color:var(--slate)}
+.list a span{font-size:14px;color:var(--muted)}
+.list a:hover b,.list a:focus-visible b{color:var(--red)}
+</style>
+<section class="band" id="code">
+  <div class="wrap">
+    <h2>Code and slides</h2>
+    <div class="list">
+      <a href="https://github.com/janszydlo/janszydlo.github.io/tree/main/projects/mele-5-7/python"><b>Python</b><span>Solvers, Monte Carlo checks and figures (numpy, scipy, matplotlib)</span></a>
+      <a href="https://github.com/janszydlo/janszydlo.github.io/tree/main/projects/mele-5-7/matlab"><b>MATLAB</b><span>The same models and figures in MATLAB</span></a>
+      <a href="slides/main.pdf"><b>Slides (PDF)</b><span>Beamer presentation of Section 5.7</span></a>
+      <a href="https://github.com/janszydlo/janszydlo.github.io/tree/main/projects/mele-5-7/slides"><b>Slides (LaTeX)</b><span>Source for Overleaf, with vector figures</span></a>
+      <a href="model.js"><b>This page's solver</b><span>The browser version: closed form and RK4 shooting</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{border-top:3px solid var(--rule);font-size:13px;color:var(--muted)}
+footer a{color:var(--ink)}
+</style>
+<footer class="band" style="padding-block:20px">
+  <div class="wrap">Project 1 of <a href="../">Jan Szydło's projects</a>. Models from A. Mele, <em>Financial Economics</em>, Section 5.7; solutions are computed in your browser.</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="model.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const css = getComputedStyle(document.documentElement);
+
+  /* ---------- equations ---------- */
+  if (window.katex) {
+    document.querySelectorAll("[data-tex]").forEach(e => katex.render(e.dataset.tex, e, { displayMode: true, throwOnError: false }));
+    document.querySelectorAll(".m").forEach(e => katex.render(e.textContent, e, { throwOnError: false }));
+  }
+
+  /* ---------- tabs ---------- */
+  const tabs = [["tab-liq", "pane-liq"], ["tab-ds", "pane-ds"]];
+  function showTab(id) {
+    tabs.forEach(([t, p]) => { $(t).setAttribute("aria-selected", t === id); $(p).hidden = t !== id; });
+    if (id === "tab-ds") drawDS(); else drawLiq();
+  }
+  tabs.forEach(([t]) => $(t).addEventListener("click", () => showTab(t)));
+
+  /* ---------- sliders ---------- */
+  function sliders(host, defs) {
+    host.innerHTML = defs.map(d => `<div class="sl"><label for="${d.id}">${d.label}</label><output id="${d.id}-o"></output>
+      <input type="range" id="${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.val}"></div>`).join("");
+    defs.forEach(d => { const show = () => $(d.id + "-o").textContent = (+$(d.id).value).toFixed(d.dp); show(); $(d.id).addEventListener("input", show); });
+  }
+  const liqDefs = [
+    { id: "liq-mu", label: "Drift of cash flows, \u03bc", min: 0.1, max: 3, step: 0.05, val: 1, dp: 2 },
+    { id: "liq-sigma", label: "Volatility, \u03c3", min: 0.5, max: 4, step: 0.05, val: 2, dp: 2 },
+    { id: "liq-r", label: "Discount rate, r", min: 0.01, max: 0.15, step: 0.005, val: 0.05, dp: 3 },
+    { id: "liq-dbar", label: "Maximum dividend rate, d\u0304", min: 0.5, max: 10, step: 0.1, val: 3, dp: 1 },
+  ];
+  const dsDefs = [
+    { id: "ds-mu", label: "Drift of cash flows, \u03bc", min: 2, max: 20, step: 0.5, val: 10, dp: 1 },
+    { id: "ds-sigma", label: "Volatility, \u03c3", min: 1, max: 10, step: 0.25, val: 5, dp: 2 },
+    { id: "ds-lam", label: "Private benefit of diversion, \u03bb", min: 0.1, max: 1, step: 0.05, val: 0.8, dp: 2 },
+    { id: "ds-r", label: "Principal's discount rate, r", min: 0.02, max: 0.2, step: 0.005, val: 0.1, dp: 3 },
+    { id: "ds-rho", label: "Agent's discount rate, \u03c1", min: 0.03, max: 0.4, step: 0.005, val: 0.15, dp: 3 },
+    { id: "ds-R", label: "Agent's outside option, R", min: 0, max: 20, step: 0.5, val: 0, dp: 1 },
+    { id: "ds-L", label: "Liquidation value, L", min: 0, max: 90, step: 1, val: 25, dp: 0 },
+  ];
+  sliders($("liq-sliders"), liqDefs);
+  sliders($("ds-sliders"), dsDefs);
+  const val = id => +$(id).value;
+
+  /* ---------- chart ---------- */
+  function nice(lo, hi, n) {
+    const span = hi - lo, raw = span / n, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag;
+    const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag, out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  const fmt = v => Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? +v.toFixed(1) + "" : +v.toFixed(2) + "";
+  function plot(svg, c) {
+    const W = svg.clientWidth || 600, H = svg.clientHeight || 380, m = { l: 52, r: 14, t: 14, b: 44 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const X = x => m.l + (x - c.x0) / (c.x1 - c.x0) * pw, Y = y => m.t + (1 - (y - c.y0) / (c.y1 - c.y0)) * ph;
+    let s = `<defs><clipPath id="${svg.id}-clip"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+    nice(c.x0, c.x1, Math.max(3, Math.round(pw / 90))).forEach(v => s += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${m.t + ph}" stroke="var(--grid)"/><text class="ax" x="${X(v)}" y="${m.t + ph + 18}" text-anchor="middle">${fmt(v)}</text>`);
+    nice(c.y0, c.y1, Math.max(3, Math.round(ph / 60))).forEach(v => s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text class="ax" x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`);
+    s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${m.t + ph}" y2="${m.t + ph}" stroke="var(--ink)"/>`;
+    s += `<text class="ax" x="${m.l + pw / 2}" y="${H - 6}" text-anchor="middle">${c.xl}</text>`;
+    s += `<text class="ax" transform="translate(14 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">${c.yl}</text>`;
+    s += `<g clip-path="url(#${svg.id}-clip)">`;
+    (c.v || []).forEach(v => s += `<line x1="${X(v.x)}" x2="${X(v.x)}" y1="${m.t}" y2="${m.t + ph}" stroke="${v.c || "var(--ink)"}" stroke-dasharray="4 4" stroke-width="1.2"/>`);
+    (c.h || []).forEach(v => s += `<line x1="${m.l}" x2="${m.l + pw}" y1="${Y(v.y)}" y2="${Y(v.y)}" stroke="${v.c || "var(--ink)"}" stroke-dasharray="${v.d || "4 4"}" stroke-width="1.2"/>`);
+    c.s.forEach(q => {
+      const d = q.x.map((x, i) => (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(q.y[i]).toFixed(1)).join("");
+      s += `<path d="${d}" fill="none" stroke="${q.c}" stroke-width="${q.w || 2}" ${q.d ? `stroke-dasharray="${q.d}"` : ""} stroke-linejoin="round"/>`;
+    });
+    (c.p || []).forEach(q => s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="4.5" fill="${q.c}"/>`);
+    s += `</g>`;
+    // labels in place
+    const lab = (x, y, t, col, anchor, dy) => {
+      const px = Math.min(Math.max(X(x), m.l + 4), m.l + pw - 4), py = Math.min(Math.max(Y(y) + (dy || 0), m.t + 12), m.t + ph - 6);
+      s += `<text x="${px}" y="${py}" text-anchor="${anchor || "start"}" style="fill:${col};font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${t}</text>`;
+    };
+    c.s.forEach(q => q.lab && lab(q.lab[0], q.lab[1], q.t, q.c, q.lab[2], q.lab[3]));
+    (c.v || []).forEach(v => v.t && lab(v.x, c.y0 + (c.y1 - c.y0) * (v.yf ?? 0.06), v.t, v.c || "var(--ink)", "start", 0) );
+    (c.p || []).forEach(q => q.t && lab(q.x, q.y, q.t, q.c, "middle", -12));
+    (c.h || []).forEach(v => v.t && lab(c.x1, v.y, v.t, v.c || "var(--ink)", "end", -6));
+    svg.innerHTML = s;
+  }
+  const fig = (host, items) => $(host).innerHTML = items.map(([v, t, hot]) => `<div><b class="${hot ? "hot" : ""}">${v}</b><span>${t}</span></div>`).join("");
+  const seg = (host, fn) => $(host).querySelectorAll("button[data-v]").forEach(b => b.addEventListener("click", () => {
+    $(host).querySelectorAll("button[data-v]").forEach(x => x.setAttribute("aria-pressed", x === b)); fn(); }));
+  const view = host => $(host).querySelector("button[aria-pressed=true]").dataset.v;
+  const pal = ["var(--slate)", "var(--red)", "#2e7d32", "#b8860b"];
+  let liqSeed = 7, dsSeed = 11;
+
+  /* ---------- 5.7.1 ---------- */
+  function drawLiq() {
+    const mu = val("liq-mu"), sg = val("liq-sigma"), r = val("liq-r"), db = val("liq-dbar"), withB = $("liq-bounded").checked;
+    $("liq-dbar").disabled = !withB;
+    const R = TopicA.liqSolve(mu, sg, r, Infinity), B = withB ? TopicA.liqSolve(mu, sg, r, db) : null;
+    $("liq-msg").textContent = !R.ok ? R.msg : (B && !B.ok ? B.msg : (B && B.corner ? "With this cap the firm pays at the maximum rate from k = 0." : ""));
+    if (!R.ok) return;
+    const Bok = B && B.ok && !B.corner, v = view("liq-view"), kmax = Math.max(1.7 * R.k0, 2);
+    $("liq-new").hidden = v !== "paths";
+    const ks = Array.from({ length: 241 }, (_, i) => kmax * i / 240);
+    if (v === "value") {
+      const top = (kmax + mu / r) * 1.05;
+      plot($("liq-chart"), { x0: 0, x1: kmax, y0: 0, y1: top, xl: "Cash reserves k", yl: "Value",
+        s: [{ x: ks, y: ks.map(k => k + mu / r), c: "var(--muted)", d: "2 5", t: "NPV(k) = k + \u03bc/r, no friction", lab: [kmax * 0.02, mu / r, "start", -10] },
+            ...(Bok ? [{ x: ks, y: ks.map(k => B.value(k)[0]), c: "var(--red)", d: "7 5", t: "V(k), bounded", lab: [kmax * 0.98, B.value(kmax * 0.98)[0], "end", 26] }] : []),
+            { x: ks, y: ks.map(k => R.value(k)[0]), c: "var(--slate)", w: 2.6, t: "V(k), reflected", lab: [kmax * 0.98, R.value(kmax * 0.98)[0], "end", -10] }],
+        v: [{ x: R.k0, t: "k\u00b0 = " + R.k0.toFixed(2), c: "var(--slate)" }, ...(Bok ? [{ x: B.k0, c: "var(--red)" }] : [])] });
+    } else if (v === "marg") {
+      const vp = ks.map(k => R.value(k)[1]), top = Math.min(Math.max(...vp) * 1.05, 12);
+      plot($("liq-chart"), { x0: 0, x1: kmax, y0: 0, y1: top, xl: "Cash reserves k", yl: "V\u2032(k)",
+        s: [...(Bok ? [{ x: ks, y: ks.map(k => B.value(k)[1]), c: "var(--red)", d: "7 5", t: "bounded", lab: [B.k0 * 0.5, B.value(B.k0 * 0.5)[1], "start", 18] }] : []),
+            { x: ks, y: vp, c: "var(--slate)", w: 2.6, t: "reflected: pay once V\u2032 = 1", lab: [R.k0 * 0.25, R.value(R.k0 * 0.25)[1], "start", -6] }],
+        h: [{ y: 1, t: "a dollar paid out is worth 1", c: "var(--muted)" }], v: [{ x: R.k0, t: "k\u00b0", c: "var(--slate)", yf: 0.5 }] });
+    } else {
+      const sim = TopicA.liqPaths(R, Math.min(2, R.k0), 40, 0.02, 4, liqSeed);
+      plot($("liq-chart"), { x0: 0, x1: 40, y0: 0, y1: R.k0 * 1.12, xl: "Time", yl: "Cash reserves k\u209c",
+        s: sim.paths.map((q, j) => ({ x: sim.t, y: q.k, c: pal[j], w: 1.2 })),
+        h: [{ y: R.k0, t: "k\u00b0: dividends paid here", c: "var(--ink)" }] });
+    }
+    fig("liq-figs", [
+      [R.k0.toFixed(2), "threshold k\u00b0, reflected", true],
+      ...(Bok ? [[B.k0.toFixed(2), "threshold with d\u0304 = " + db.toFixed(1)]] : []),
+      [(mu / r).toFixed(1), "V(k\u00b0) = \u03bc/r"],
+      [R.k0.toFixed(2), "NPV \u2212 V at k\u00b0: cost of the friction"],
+    ]);
+  }
+  liqDefs.forEach(d => $(d.id).addEventListener("input", drawLiq));
+  $("liq-bounded").addEventListener("change", drawLiq);
+  $("liq-reset").addEventListener("click", () => { liqDefs.forEach(d => { $(d.id).value = d.val; $(d.id).dispatchEvent(new Event("input")); }); $("liq-bounded").checked = true; drawLiq(); });
+  $("liq-new").addEventListener("click", () => { liqSeed++; drawLiq(); });
+  seg("liq-view", drawLiq);
+
+  /* ---------- 5.7.2 ---------- */
+  function drawDS() {
+    const p = { mu: val("ds-mu"), sigma: val("ds-sigma"), lam: val("ds-lam"), r: val("ds-r"), rho: val("ds-rho"), R: val("ds-R"), L: val("ds-L") };
+    const S = TopicA.dsSolve(p), v = view("ds-view");
+    $("ds-new").hidden = v !== "paths";
+    $("ds-msg").textContent = S.ok ? (p.L >= p.mu / p.r ? "Liquidation is worth more than the project: L \u2265 \u03bc/r." : "") : S.msg;
+    if (!S.ok) { $("ds-chart").innerHTML = ""; $("ds-figs").innerHTML = ""; return; }
+    const fb = p.mu / p.r;
+    if (v === "value") {
+      const x1 = Math.max(p.R + 1, Math.min(fb, 2.6 * S.wbar)), xs = Array.from({ length: 201 }, (_, i) => p.R + (x1 - p.R) * i / 200);
+      const xr = xs.filter(x => x >= S.wbar);
+      plot($("ds-chart"), { x0: p.R, x1, y0: 0, y1: fb * 1.04, xl: "Agent payoff w", yl: "Principal payoff V(w)",
+        s: [{ x: xs, y: xs.map(x => fb - x), c: "var(--muted)", d: "2 5", t: "first best \u03bc/r \u2212 w", lab: [x1 * 0.97, fb - x1 * 0.97, "end", -8] },
+            { x: xs, y: xs.map(x => fb - p.rho / p.r * x), c: "var(--ink)", w: 1, t: "\u03bc/r \u2212 (\u03c1/r)w", lab: [p.R + (x1 - p.R) * 0.04, fb - p.rho / p.r * (p.R + (x1 - p.R) * 0.04), "start", -8] },
+            { x: xr, y: xr.map(S.value), c: "var(--slate)", d: "7 5", w: 1.8, t: "pay cash: slope \u22121", lab: [xr[Math.floor(xr.length * 0.7)] || x1, S.value(xr[Math.floor(xr.length * 0.7)] || x1), "start", 20] },
+            { x: S.w, y: S.V, c: "var(--slate)", w: 2.8 }],
+        v: [{ x: S.wbar, t: "w\u00b0 = " + S.wbar.toFixed(2), c: "var(--ink)", yf: 0.1 }],
+        p: [{ x: S.wstar, y: S.Vmax, c: "var(--red)", t: "w* = " + S.wstar.toFixed(1) }] });
+    } else {
+      const sim = TopicA.dsPaths(S, S.wstar, 30, 0.02, 4, dsSeed);
+      plot($("ds-chart"), { x0: 0, x1: 30, y0: Math.max(0, p.R - 1), y1: S.wbar * 1.12, xl: "Time", yl: "Promised utility w\u209c",
+        s: sim.paths.map((q, j) => ({ x: sim.t, y: q.w, c: pal[j], w: 1.2 })),
+        h: [{ y: S.wbar, t: "w\u00b0: agent paid here", c: "var(--ink)" }, { y: p.R, t: "R: contract terminated", c: "var(--red)", d: "0" }] });
+    }
+    fig("ds-figs", [
+      [S.wbar.toFixed(2), "payment threshold w\u00b0", true],
+      [S.Vwbar.toFixed(1), "V(w\u00b0)"],
+      [S.wstar.toFixed(1), "w* where V peaks"],
+      [S.Vmax.toFixed(1), "max principal value"],
+      [(fb - S.wstar - S.Vmax).toFixed(1), "agency cost at w*"],
+      [S.coupon.toFixed(2), "debt coupon \u03bc \u2212 \u03c1w\u00b0/\u03bb"],
+      [S.creditLimit.toFixed(2), "credit limit (w\u00b0 \u2212 R)/\u03bb"],
+    ]);
+  }
+  dsDefs.forEach(d => $(d.id).addEventListener("input", drawDS));
+  $("ds-reset").addEventListener("click", () => { dsDefs.forEach(d => { $(d.id).value = d.val; $(d.id).dispatchEvent(new Event("input")); }); drawDS(); });
+  $("ds-new").addEventListener("click", () => { dsSeed++; drawDS(); });
+  seg("ds-view", drawDS);
+
+  const ro = new ResizeObserver(() => { if (!$("pane-ds").hidden) drawDS(); else drawLiq(); });
+  ro.observe($("liq-chart")); ro.observe($("ds-chart"));
+  drawLiq();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
