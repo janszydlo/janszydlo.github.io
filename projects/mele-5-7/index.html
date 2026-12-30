@@ -6,18 +6,18 @@
 <title>Liquidity and contracting explorer</title>
 <meta name="claude:search" content="Project page with an interactive model explorer for liquidity management and dynamic contracting from Mele's Financial Economics, Section 5.7. Visitors move sliders for drift, volatility, discount rates and agency parameters and watch the value function, payout threshold and simulated paths update. Newspaper-style layout with serif headings, a red tab and slate charts; links to Python and MATLAB code and Beamer slides.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--muted:light-dark(#5b6670,#9fb0bb);--red:#e3120b;--slate:light-dark(#2e6f8e,#6fb3d2);--panel:light-dark(#e3ecf0,#18262e);--rule:light-dark(#121212,#e9eef1);--grid:light-dark(#d9e2e7,#24343d)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#141619);--surface:light-dark(#fff,#1b1e22);--ink:light-dark(#1d1d1b,#e7e6e2);--muted:light-dark(#6e6d68,#9b9a95);--line:light-dark(#e3e1da,#2a2d32);--grid:light-dark(#ebe9e3,#24272c);--slate:light-dark(#2f5d7c,#8fb8d6);--accent2:light-dark(#3d8c7c,#7fcab8);--panel:var(--surface);--rule:var(--line)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
-a{color:var(--slate)}
-.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin-inline:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:600;line-height:1.15;letter-spacing:-0.015em;margin:0}
+a{color:var(--slate);text-underline-offset:3px}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(5vw,20px)}
+.wrap{max-width:1180px;margin-inline:auto}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -25,16 +25,16 @@ a{color:var(--slate)}
 <body>
 
 <style>
-header{border-bottom:3px solid var(--rule)}
-header .wrap{display:flex;align-items:stretch;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.tab{background:var(--red);color:#fff;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:20px;padding:14px 18px 12px;text-decoration:none}
-nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-nav a{color:var(--ink);text-decoration:none;padding:12px 10px;font-weight:500;font-size:15px}
-nav a:hover,nav a:focus-visible{color:var(--red)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;min-height:64px}
+.name{color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;padding:12px 0}
+nav{display:flex;gap:2px 18px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--muted);text-decoration:none;padding:10px 0;font-size:15px}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
 </style>
 <header class="band" style="padding-block:0">
   <div class="wrap">
-    <a class="tab" href="../../">Jan Szydło</a>
+    <a class="name" href="../../">Jan Szydło</a>
     <nav>
       <a href="../">All projects</a>
       <a href="#explorer">Model explorer</a>
@@ -47,7 +47,7 @@ nav a:hover,nav a:focus-visible{color:var(--red)}
 <style>
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px 40px;align-items:end}
 @media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
-.hero h1{font-size:clamp(32px,4vw,48px)}
+.hero h1{font-size:clamp(28px,3.4vw,40px);letter-spacing:-0.025em}
 .hero p{color:var(--muted);max-width:60ch;margin:0;font-size:17px}
 </style>
 <section class="band hero" id="top">
@@ -59,35 +59,35 @@ nav a:hover,nav a:focus-visible{color:var(--red)}
 
 <style>
 #explorer{padding-top:0}
-.tabs{display:flex;gap:0;border-bottom:1px solid var(--grid);margin-bottom:18px;flex-wrap:wrap}
-.tabs button{font:600 16px Inter,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:12px 16px;min-height:44px;cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:18px;flex-wrap:wrap}
+.tabs button{font:500 15px Inter,sans-serif;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:12px 14px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .tabs button:focus-visible,.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
 .grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.grid .ctrl{order:2}}
-.ctrl{background:var(--panel);padding:16px 18px 10px}
-.ctrl h3{font-size:19px;margin-bottom:6px}
+.ctrl{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px 12px}
+.ctrl h3{font-size:16px;margin-bottom:4px}
 .ctrl .note{font-size:13px;color:var(--muted);margin:0 0 10px}
 .sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin:10px 0}
 .sl label{font-size:14px}
 .sl output{font:600 14px Inter,sans-serif;font-variant-numeric:tabular-nums}
-.sl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--red);height:28px}
+.sl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--slate);height:28px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 10px;min-height:32px}
-.chk input{width:18px;height:18px;accent-color:var(--red)}
-.btn{font:600 14px Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;margin:6px 6px 8px 0}
-.btn:hover{border-color:var(--red);color:var(--red)}
+.chk input{width:18px;height:18px;accent-color:var(--slate)}
+.btn{font:500 14px Inter,sans-serif;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;margin:6px 6px 8px 0}
+.btn:hover{border-color:var(--muted)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.seg button{font:500 14px Inter,sans-serif;border:1px solid var(--grid);background:var(--bg);color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button{font:500 14px Inter,sans-serif;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);padding:8px 12px;min-height:40px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chart{width:100%;height:clamp(300px,42vw,460px);display:block}
 .chart text{font:13px Inter,sans-serif;fill:var(--ink)}
 .chart .ax{fill:var(--muted)}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border-top:3px solid var(--rule);margin-top:14px}
-.figs div{padding:10px 12px 8px 0;border-bottom:1px solid var(--grid)}
-.figs b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
-.figs b.hot{color:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border-top:1px solid var(--line);margin-top:14px}
+.figs div{padding:12px 12px 10px 0}
+.figs b{display:block;font:600 24px/1.2 Inter,sans-serif;letter-spacing:-0.01em;font-variant-numeric:tabular-nums}
+.figs b.hot{color:var(--slate)}
 .figs span{font-size:13px;color:var(--muted)}
-.msg{color:var(--red);font-weight:600;min-height:1.4em;margin:6px 0}
+.msg{color:var(--ink);font-weight:500;min-height:1.4em;margin:6px 0}
 .cap{font-size:13px;color:var(--muted);margin:6px 0 0}
 </style>
 <section class="band" id="explorer">
@@ -144,11 +144,11 @@ nav a:hover,nav a:focus-visible{color:var(--red)}
 </section>
 
 <style>
-#models{background:var(--panel)}
-#models h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:6px}
+#models{border-top:1px solid var(--line)}
+#models h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:8px}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:20px}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
-.cols h3{font-size:22px;border-top:3px solid var(--rule);padding-top:10px;margin-bottom:8px}
+.cols h3{font-size:17px;padding-top:0;margin-bottom:8px}
 .cols p{margin:8px 0;max-width:68ch}
 .eq{overflow-x:auto;padding:4px 0}
 </style>
@@ -175,12 +175,13 @@ nav a:hover,nav a:focus-visible{color:var(--red)}
 </section>
 
 <style>
-#code h2{font-size:clamp(28px,3.4vw,40px)}
+#code{border-top:1px solid var(--line)}
+#code h2{font-size:clamp(22px,2.6vw,28px)}
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px;margin-top:18px}
-.list a{display:block;border-top:1px solid var(--grid);padding:14px 0;text-decoration:none;color:var(--ink)}
-.list a b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:20px;color:var(--slate)}
+.list a{display:block;border-top:1px solid var(--line);padding:14px 0;text-decoration:none;color:var(--ink)}
+.list a b{display:block;font-weight:600;font-size:16px;color:var(--ink)}
 .list a span{font-size:14px;color:var(--muted)}
-.list a:hover b,.list a:focus-visible b{color:var(--red)}
+.list a:hover b,.list a:focus-visible b{color:var(--slate)}
 </style>
 <section class="band" id="code">
   <div class="wrap">
@@ -196,7 +197,7 @@ nav a:hover,nav a:focus-visible{color:var(--red)}
 </section>
 
 <style>
-footer{border-top:3px solid var(--rule);font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 footer a{color:var(--ink)}
 </style>
 <footer class="band" style="padding-block:20px">
@@ -291,7 +292,7 @@ footer a{color:var(--ink)}
   const seg = (host, fn) => $(host).querySelectorAll("button[data-v]").forEach(b => b.addEventListener("click", () => {
     $(host).querySelectorAll("button[data-v]").forEach(x => x.setAttribute("aria-pressed", x === b)); fn(); }));
   const view = host => $(host).querySelector("button[aria-pressed=true]").dataset.v;
-  const pal = ["var(--slate)", "var(--red)", "#2e7d32", "#b8860b"];
+  const pal = ["var(--slate)", "var(--accent2)", "#8a7a5c", "#9a6b8c"];
   let liqSeed = 7, dsSeed = 11;
 
   /* ---------- 5.7.1 ---------- */
@@ -308,13 +309,13 @@ footer a{color:var(--ink)}
       const top = (kmax + mu / r) * 1.05;
       plot($("liq-chart"), { x0: 0, x1: kmax, y0: 0, y1: top, xl: "Cash reserves k", yl: "Value",
         s: [{ x: ks, y: ks.map(k => k + mu / r), c: "var(--muted)", d: "2 5", t: "NPV(k) = k + \u03bc/r, no friction", lab: [kmax * 0.02, mu / r, "start", -10] },
-            ...(Bok ? [{ x: ks, y: ks.map(k => B.value(k)[0]), c: "var(--red)", d: "7 5", t: "V(k), bounded", lab: [kmax * 0.98, B.value(kmax * 0.98)[0], "end", 26] }] : []),
+            ...(Bok ? [{ x: ks, y: ks.map(k => B.value(k)[0]), c: "var(--accent2)", d: "7 5", t: "V(k), bounded", lab: [kmax * 0.98, B.value(kmax * 0.98)[0], "end", 26] }] : []),
             { x: ks, y: ks.map(k => R.value(k)[0]), c: "var(--slate)", w: 2.6, t: "V(k), reflected", lab: [kmax * 0.98, R.value(kmax * 0.98)[0], "end", -10] }],
-        v: [{ x: R.k0, t: "k\u00b0 = " + R.k0.toFixed(2), c: "var(--slate)" }, ...(Bok ? [{ x: B.k0, c: "var(--red)" }] : [])] });
+        v: [{ x: R.k0, t: "k\u00b0 = " + R.k0.toFixed(2), c: "var(--slate)" }, ...(Bok ? [{ x: B.k0, c: "var(--accent2)" }] : [])] });
     } else if (v === "marg") {
       const vp = ks.map(k => R.value(k)[1]), top = Math.min(Math.max(...vp) * 1.05, 12);
       plot($("liq-chart"), { x0: 0, x1: kmax, y0: 0, y1: top, xl: "Cash reserves k", yl: "V\u2032(k)",
-        s: [...(Bok ? [{ x: ks, y: ks.map(k => B.value(k)[1]), c: "var(--red)", d: "7 5", t: "bounded", lab: [B.k0 * 0.5, B.value(B.k0 * 0.5)[1], "start", 18] }] : []),
+        s: [...(Bok ? [{ x: ks, y: ks.map(k => B.value(k)[1]), c: "var(--accent2)", d: "7 5", t: "bounded", lab: [B.k0 * 0.5, B.value(B.k0 * 0.5)[1], "start", 18] }] : []),
             { x: ks, y: vp, c: "var(--slate)", w: 2.6, t: "reflected: pay once V\u2032 = 1", lab: [R.k0 * 0.25, R.value(R.k0 * 0.25)[1], "start", -6] }],
         h: [{ y: 1, t: "a dollar paid out is worth 1", c: "var(--muted)" }], v: [{ x: R.k0, t: "k\u00b0", c: "var(--slate)", yf: 0.5 }] });
     } else {
@@ -353,12 +354,12 @@ footer a{color:var(--ink)}
             { x: xr, y: xr.map(S.value), c: "var(--slate)", d: "7 5", w: 1.8, t: "pay cash: slope \u22121", lab: [xr[Math.floor(xr.length * 0.7)] || x1, S.value(xr[Math.floor(xr.length * 0.7)] || x1), "start", 20] },
             { x: S.w, y: S.V, c: "var(--slate)", w: 2.8 }],
         v: [{ x: S.wbar, t: "w\u00b0 = " + S.wbar.toFixed(2), c: "var(--ink)", yf: 0.1 }],
-        p: [{ x: S.wstar, y: S.Vmax, c: "var(--red)", t: "w* = " + S.wstar.toFixed(1) }] });
+        p: [{ x: S.wstar, y: S.Vmax, c: "var(--accent2)", t: "w* = " + S.wstar.toFixed(1) }] });
     } else {
       const sim = TopicA.dsPaths(S, S.wstar, 30, 0.02, 4, dsSeed);
       plot($("ds-chart"), { x0: 0, x1: 30, y0: Math.max(0, p.R - 1), y1: S.wbar * 1.12, xl: "Time", yl: "Promised utility w\u209c",
         s: sim.paths.map((q, j) => ({ x: sim.t, y: q.w, c: pal[j], w: 1.2 })),
-        h: [{ y: S.wbar, t: "w\u00b0: agent paid here", c: "var(--ink)" }, { y: p.R, t: "R: contract terminated", c: "var(--red)", d: "0" }] });
+        h: [{ y: S.wbar, t: "w\u00b0: agent paid here", c: "var(--ink)" }, { y: p.R, t: "R: contract terminated", c: "var(--accent2)", d: "0" }] });
     }
     fig("ds-figs", [
       [S.wbar.toFixed(2), "payment threshold w\u00b0", true],
