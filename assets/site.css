@@ -31,6 +31,7 @@ section.band{border-top:1px solid var(--line)}
 .card p{margin:8px 0 0;color:var(--muted);max-width:60ch;font-size:15px}
 .card .go{display:inline-block;margin-top:14px;font-weight:500;color:var(--accent);font-size:15px}
 .card svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.card svg{max-width:260px;max-height:120px}}
 .tag{font-size:13px;color:var(--muted);margin:0 0 6px}
 footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

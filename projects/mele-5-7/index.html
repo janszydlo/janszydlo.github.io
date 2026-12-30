@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Liquidity and contracting explorer</title>
 <meta name="claude:search" content="Project page with an interactive model explorer for liquidity management and dynamic contracting from Mele's Financial Economics, Section 5.7. Visitors move sliders for drift, volatility, discount rates and agency parameters and watch the value function, payout threshold and simulated paths update. Newspaper-style layout with serif headings, a red tab and slate charts; links to Python and MATLAB code and Beamer slides.">
+<meta name="description" content="Interactive explorer for optimal dividends under liquidity constraints and the DeMarzo-Sannikov optimal contract (Mele, Financial Economics, Section 5.7), with Python and MATLAB code and slides.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Liquidity management and dynamic contracting">
+<meta property="og:description" content="Interactive explorer for optimal dividends under liquidity constraints and the DeMarzo-Sannikov optimal contract (Mele, Financial Economics, Section 5.7), with Python and MATLAB code and slides.">
+<meta property="og:url" content="https://janszydlo.github.io/projects/mele-5-7/">
+<meta property="og:image" content="https://janszydlo.github.io/projects/mele-5-7/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -278,12 +289,12 @@ footer a{color:var(--ink)}
     (c.p || []).forEach(q => s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="4.5" fill="${q.c}"/>`);
     s += `</g>`;
     // labels in place
-    const lab = (x, y, t, col, anchor, dy) => {
-      const px = Math.min(Math.max(X(x), m.l + 4), m.l + pw - 4), py = Math.min(Math.max(Y(y) + (dy || 0), m.t + 12), m.t + ph - 6);
+    const lab = (x, y, t, col, anchor, dy, dx) => {
+      const px = Math.min(Math.max(X(x) + (dx || 0), m.l + 4), m.l + pw - 4), py = Math.min(Math.max(Y(y) + (dy || 0), m.t + 12), m.t + ph - 6);
       s += `<text x="${px}" y="${py}" text-anchor="${anchor || "start"}" style="fill:${col};font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${t}</text>`;
     };
     c.s.forEach(q => q.lab && lab(q.lab[0], q.lab[1], q.t, q.c, q.lab[2], q.lab[3]));
-    (c.v || []).forEach(v => v.t && lab(v.x, c.y0 + (c.y1 - c.y0) * (v.yf ?? 0.06), v.t, v.c || "var(--ink)", "start", 0) );
+    (c.v || []).forEach(v => v.t && lab(v.x, c.y0 + (c.y1 - c.y0) * (v.yf ?? 0.06), v.t, v.c || "var(--ink)", v.a || "start", 0, v.a === "end" ? -6 : 6));
     (c.p || []).forEach(q => q.t && lab(q.x, q.y, q.t, q.c, "middle", -12));
     (c.h || []).forEach(v => v.t && lab(c.x1, v.y, v.t, v.c || "var(--ink)", "end", -6));
     svg.innerHTML = s;
@@ -308,10 +319,10 @@ footer a{color:var(--ink)}
     if (v === "value") {
       const top = (kmax + mu / r) * 1.05;
       plot($("liq-chart"), { x0: 0, x1: kmax, y0: 0, y1: top, xl: "Cash reserves k", yl: "Value",
-        s: [{ x: ks, y: ks.map(k => k + mu / r), c: "var(--muted)", d: "2 5", t: "NPV(k) = k + \u03bc/r, no friction", lab: [kmax * 0.02, mu / r, "start", -10] },
-            ...(Bok ? [{ x: ks, y: ks.map(k => B.value(k)[0]), c: "var(--accent2)", d: "7 5", t: "V(k), bounded", lab: [kmax * 0.98, B.value(kmax * 0.98)[0], "end", 26] }] : []),
-            { x: ks, y: ks.map(k => R.value(k)[0]), c: "var(--slate)", w: 2.6, t: "V(k), reflected", lab: [kmax * 0.98, R.value(kmax * 0.98)[0], "end", -10] }],
-        v: [{ x: R.k0, t: "k\u00b0 = " + R.k0.toFixed(2), c: "var(--slate)" }, ...(Bok ? [{ x: B.k0, c: "var(--accent2)" }] : [])] });
+        s: [{ x: ks, y: ks.map(k => k + mu / r), c: "var(--muted)", d: "2 5", t: "NPV(k) = k + \u03bc/r, no friction", lab: [kmax * 0.02, mu / r, "start", 20] },
+            ...(Bok ? [{ x: ks, y: ks.map(k => B.value(k)[0]), c: "var(--accent2)", d: "7 5", t: "V(k), bounded", lab: [kmax * 0.98, B.value(kmax * 0.98)[0], "end", 30] }] : []),
+            { x: ks, y: ks.map(k => R.value(k)[0]), c: "var(--slate)", w: 2.6, t: "V(k), reflected", lab: [kmax * 0.98, R.value(kmax * 0.98)[0], "end", -16] }],
+        v: [{ x: R.k0, t: "k\u00b0 = " + R.k0.toFixed(2), c: "var(--slate)" }, ...(Bok ? [{ x: B.k0, t: "k\u00b0 = " + B.k0.toFixed(2) + " (bounded)", c: "var(--accent2)", a: "end", yf: 0.14 }] : [])] });
     } else if (v === "marg") {
       const vp = ks.map(k => R.value(k)[1]), top = Math.min(Math.max(...vp) * 1.05, 12);
       plot($("liq-chart"), { x0: 0, x1: kmax, y0: 0, y1: top, xl: "Cash reserves k", yl: "V\u2032(k)",
